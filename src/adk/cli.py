@@ -183,10 +183,96 @@ def _cmd_style_check(args):
     return 0 if ok else 1
 
 
+def _cmd_caps(args):
+    from .capabilities import get_caps
+    from .common import atomic_write_json
+    res = get_caps(args.name, full=args.full)
+    if args.report:
+        atomic_write_json(args.report, res)
+    import sys as _sys
+    _sys.stdout.write(json.dumps(res, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return 0 if res.get("ok", True) else 1
+
+
+def _cmd_layout(args):
+    from .layout_docx import run_layout
+    spec = _load_json_arg(args.spec) or {}
+    r = run_layout(args.input, args.output, spec=spec, report_path=args.report)
+    _summary_printer("layout")(**r, report=args.report or "")
+    return 0 if r.get("ok") else 1
+
+
+def _cmd_citations(args):
+    from .cite_docx import run_cite_manifest
+    m = _load_json_arg(args.manifest)
+    if not isinstance(m, dict):
+        raise ValueError("citations 需要 --manifest JSON 文件或内联 JSON")
+    r = run_cite_manifest(args.input, args.output, manifest=m, report_path=args.report)
+    _summary_printer("citations")(**r, report=args.report or "")
+    return 0 if r.get("ok") else 1
+
+
+def _cmd_refs_check(args):
+    from .cite_docx import check_references
+    from .common import atomic_write_json
+    r = check_references(args.input, heading=args.heading, end_regex=args.end_regex, expected_count=args.expected_count)
+    if args.report:
+        atomic_write_json(args.report, r)
+    _summary_printer("refs-check")(ok=r.get("ok", False), count=r.get("count"), seq_ok=r.get("seq_ok"),
+                                   dups=r.get("duplicate_count"), fmt_err=r.get("format_error_count"),
+                                   report=args.report or "")
+    return 0 if r.get("ok") else 1
+
+
+def _cmd_achievements(args):
+    from .cite_docx import format_achievements
+    spec = _load_json_arg(args.spec)
+    if not isinstance(spec, dict):
+        raise ValueError("achievements 需要 --spec JSON 文件或内联 JSON")
+    r = format_achievements(args.input, args.output, spec=spec, report_path=args.report)
+    _summary_printer("achievements")(**r, report=args.report or "")
+    return 0 if r.get("ok") else 1
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="adk", description="academic-docx-kit: Word/OMML 公式、三线表、图表中文化、文本事务与风格准出工具箱")
     p.add_argument("--version", action="version", version=f"academic-docx-kit {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    cp = sub.add_parser("caps", help="能力目录渐进式查询（紧凑 JSON）")
+    cp.add_argument("--name")
+    cp.add_argument("--full", action="store_true")
+    cp.add_argument("--report")
+    cp.set_defaults(func=_cmd_caps)
+
+    lo = sub.add_parser("layout", help="题注纯黑/单倍行距/邻主体0磅/图片段后0磅/安全白边裁剪")
+    lo.add_argument("-i", "--input", required=True)
+    lo.add_argument("-o", "--output", required=True)
+    lo.add_argument("--spec")
+    lo.add_argument("--report")
+    lo.set_defaults(func=_cmd_layout)
+
+    ci = sub.add_parser("citations", help="跨 run 安全文本替换与上标引文插入（公式守恒）")
+    ci.add_argument("-i", "--input", required=True)
+    ci.add_argument("-o", "--output", required=True)
+    ci.add_argument("--manifest", required=True)
+    ci.add_argument("--report")
+    ci.set_defaults(func=_cmd_citations)
+
+    rc = sub.add_parser("refs-check", help="GB/T 7714 参考文献编号连续性/类型/年份/查重准出")
+    rc.add_argument("-i", "--input", required=True)
+    rc.add_argument("--heading", default="参考文献")
+    rc.add_argument("--end-regex", default=r"^\s*(致\s*谢|攻读|附录|结束语|作者简介)")
+    rc.add_argument("--expected-count", type=int, default=None)
+    rc.add_argument("--report")
+    rc.set_defaults(func=_cmd_refs_check)
+
+    ac = sub.add_parser("achievements", help="攻读学位成果页结构化排版（本人加粗/全名/标签括号）")
+    ac.add_argument("-i", "--input", required=True)
+    ac.add_argument("-o", "--output", required=True)
+    ac.add_argument("--spec", required=True)
+    ac.add_argument("--report")
+    ac.set_defaults(func=_cmd_achievements)
 
     v = sub.add_parser("verify", help="自包含 MCE+ISO XSD 与语义守恒校验")
     v.add_argument("-i", "--input", required=True)

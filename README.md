@@ -206,3 +206,16 @@ academic-docx-kit/
 ## 许可证
 
 本仓库自有代码采用 [MIT License](LICENSE)。随附的 XSD schemas 遵循 Apache-2.0（见 `schemas/LICENSE-Apache-2.0.txt`、`schemas/NOTICE.md`）。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 能力目录与增量优化入口（2026-12 新增）
+
+```bash
+./adk caps                      # <2KB 紧凑 JSON 列出全部 18 项能力，支持 --name <id> 单查
+./adk layout ...                # 题注纯黑/单倍行距/邻主体0磅/图片段后0磅/PNG白边安全裁剪
+./adk citations ...             # 跨 run 安全文本替换与上标 [1-3] 引文插入（公式/超链接边界保护）
+./adk refs-check ...            # GB/T 7714 文献[n]连续性/类型标识/年份/查重/总数准出
+./adk achievements ...          # 成果页作者全名/本人加粗/标签括号重建（保留 sectPr）
+```
+
+- 共享执行底座 `adk.fast_exec`：PDF 渲染内容寻址缓存（`PdfRenderCache`）、PDF 单遍解析磁盘缓存（`get_pdf_model`）、外部篡改与 Office 锁检测及去重备份（`StateGuard`）、原始字节级 `w:t` 替换（`replace_text_in_docx`，未改 XML 字节零变化）。
+- 精简操作卡见 `SKILL.md`；完整参数说明按需查阅 `docs/cli-reference.md`；智能体执行纪律见 `AGENTS.md`。

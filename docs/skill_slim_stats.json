@@ -1,0 +1,9 @@
+{
+  "skill_before_bytes": 11006,
+  "skill_after_bytes": 4154,
+  "skill_bytes_reduction_pct": 62.3,
+  "skill_before_est_tokens": 3047,
+  "skill_after_est_tokens": 1168,
+  "skill_tokens_reduction_pct": 61.7,
+  "cli_reference_bytes": 12517
+}
