@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "academic-docx-kit"
+version = "1.0.0"
+description = "Chinese thesis/academic Word (DOCX/OMML) formula layout, three-line tables, figure localization and strict gates"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "lxml>=4.9",
+  "pillow>=9.0",
+  "pdfminer.six>=20221105",
+  "numpy>=1.23",
+  "matplotlib>=3.6",
+]
+
+[project.scripts]
+adk = "adk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["adk*", "thesis_fast*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "src/thesis_fast"]
+testpaths = ["tests"]

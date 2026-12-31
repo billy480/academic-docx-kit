@@ -1,0 +1,5 @@
+lxml>=4.9
+pillow>=9.0
+pdfminer.six>=20221105
+numpy>=1.23
+matplotlib>=3.6
