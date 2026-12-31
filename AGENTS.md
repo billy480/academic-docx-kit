@@ -22,3 +22,7 @@
 - 公式宽度问题优先让 `formula` 闭环自动调参（`--max-iter 6`），不要自己写多轮 XML 补丁循环。
 - 图片英文改中文：有源 Python/MATLAB/PPT 工程时**优先改源码重画**（最干净）；无源码时用 `media ingest` → `media sheet --pending`（只看一张拼贴图）→ `media review` 记结论 → `raster` 像素护栏渲染 → `fast-pipeline` 或 `text`（`replace_media`）写回。已审核过的图片结论有内容哈希缓存，绝不重复 OCR/重看原图。
 - 风格润色：先用 `style-distill` 生成画像（只一次），再对段落改写用 `style-check` 机检硬违规；模型只在 `style-check` 报出的具体段落上做定点修改，不要每次全文重新通读润色。
+
+- **能力发现先查 `caps`，不读 README/SKILL 全文**：先跑 `./adk caps` 或 `./adk caps --name <id>`；确需某模块具体字段时再读 `docs/cli-reference.md` 对应小节。
+- **缓存与增量优先**：重复渲染同一 docx 必须走 `adk.fast_exec.PdfRenderCache`（按内容 SHA256 命中）；同一 PDF 的页数/行 bbox/图 bbox 检查统一用 `get_pdf_model` 单遍解析缓存，禁止每个检查函数各自 `extract_pages` 一遍。学位论文项目的局部纯文本改动优先用 `thesis_ops.py patch`（自动全门禁+页码不变+失败回滚），多处改动用 `--spec` 合并为一次调用；仅页码变化/跨 run 结构改动才跑全量重建。
+- **原子替换与外部篡改防线**：覆盖用户正式交付稿前检查 Office 锁文件（`~$...` / `.~lock...#`）与 `StateGuard` 记录的 sha；检测到外部修改默认拒绝覆盖并先做内容去重备份，除非用户明确确认在其手改基础上叠加。
